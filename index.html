@@ -123,7 +123,7 @@ textarea{resize:vertical;min-height:65px}
   </section>
 
   <section class="card hidden" id="visitorPanel">
-    <h2 id="chatTitle">Soporte NOVA</h2>
+    <h2 id="chatTitle">Soporte</h2>
     <p class="muted">Escribe tu mensaje y nuestro equipo te responderá.</p>
     <div class="chat-box" id="visitorMessages"></div>
     <div class="send-row">
@@ -199,7 +199,7 @@ function customize(){
   const current=localStorage.getItem("Soportename")||"Soporte";
   const name=prompt("Nombre de tu banco:",current);
   if(name && name.trim()){
-    localStorage.setItem("novaName",name.trim());
+    localStorage.setItem("soporteName",name.trim());
     document.querySelector(".logo").innerHTML=name.trim();
     $("chatTitle").textContent="Soporte "+name.trim();
   }
@@ -246,7 +246,7 @@ async function startVisitorChat(){
 
     showOnly("visitorPanel");
     $("status").textContent="Conectado.";
-    $("visitorStatus").textContent="Conectado al soporte de NOVA.";
+    $("visitorStatus").textContent="Conectado al soporte.";
     await loadVisitorMessages();
     subscribeVisitorMessages();
 
