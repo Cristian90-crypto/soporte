@@ -101,7 +101,7 @@ textarea{resize:vertical;min-height:65px}
   <div class="menu">
     <button onclick="toggleMenu()" aria-label="Menú">⋮</button>
     <div class="menu-items" id="menuItems">
-      <button onclick="customize()">Personalizar NOVA</button>
+      <button onclick="customize()">Personalizar </button>
       <button onclick="showAdminLogin()">Acceso administrador</button>
       <button onclick="showVisitor()">Soporte al cliente</button>
     </div>
@@ -196,7 +196,7 @@ function toggleMenu(){
 }
 
 function customize(){
-  const current=localStorage.getItem("novaName")||"NOVA BANCO";
+  const current=localStorage.getItem("Soportename")||"Soporte";
   const name=prompt("Nombre de tu banco:",current);
   if(name && name.trim()){
     localStorage.setItem("novaName",name.trim());
