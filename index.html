@@ -1,282 +1,353 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Soporte </title>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #eef2f7;
-    }
-
-    header {
-      background: #102c50;
-      color: white;
-      padding: 20px;
-      text-align: center;
-    }
-
-    header h2 { margin: 0; }
-
-    #status {
-      font-size: 13px;
-      margin-top: 8px;
-      color: #c9e8ff;
-    }
-
-    #chat {
-      max-width: 650px;
-      height: calc(100dvh - 160px);
-      margin: 15px auto;
-      background: white;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    #messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 15px;
-    }
-
-    .message {
-      background: #e8f1fc;
-      padding: 11px 14px;
-      border-radius: 12px;
-      margin: 8px 0;
-      max-width: 85%;
-      overflow-wrap: anywhere;
-    }
-
-    .mine {
-      background: #d5f5df;
-      margin-left: auto;
-    }
-
-    .time {
-      font-size: 11px;
-      color: #657080;
-      margin-top: 5px;
-    }
-
-    #composer {
-      display: flex;
-      gap: 8px;
-      padding: 12px;
-      border-top: 1px solid #ddd;
-    }
-
-    input {
-      min-width: 0;
-      flex: 1;
-      padding: 13px;
-      border: 1px solid #ccc;
-      border-radius: 9px;
-      font-size: 16px;
-    }
-
-    button {
-      background: #1769aa;
-      color: white;
-      border: 0;
-      padding: 12px 17px;
-      border-radius: 9px;
-      font-size: 16px;
-    }
-
-    footer {
-      text-align: center;
-      font-size: 11px;
-      color: #667;
-      padding: 8px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soporte</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#eef2f7}
+header{background:#102c50;color:white;padding:17px;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0}
+.menu{position:relative}
+#menuButton{background:transparent;color:white;font-size:25px;border:0}
+#menuOptions{display:none;position:absolute;right:0;top:40px;background:white;color:#222;width:210px;box-shadow:0 3px 12px #888;z-index:5}
+#menuOptions button{display:block;width:100%;padding:14px;background:white;color:#222;text-align:left;border-radius:0}
+#status{text-align:center;padding:10px;color:#456}
+#chat,#adminPanel{max-width:700px;height:calc(100dvh - 145px);margin:12px auto;background:white;border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+#messages,#adminMessages{flex:1;overflow:auto;padding:14px}
+.message{background:#e8f1fc;padding:11px;margin:8px 0;border-radius:12px;max-width:85%;overflow-wrap:anywhere}
+.mine{background:#d5f5df;margin-left:auto}
+.time{font-size:11px;color:#667;margin-top:5px}
+form{display:flex;gap:8px;padding:12px;border-top:1px solid #ddd}
+input{min-width:0;flex:1;padding:13px;border:1px solid #ccc;border-radius:9px;font-size:16px}
+button{background:#1769aa;color:white;border:0;padding:12px;border-radius:9px;font-size:15px;cursor:pointer}
+footer{text-align:center;font-size:11px;color:#667;padding:8px}
+.hidden{display:none!important}
+#adminPanel{height:calc(100dvh - 100px)}
+#adminLayout{display:flex;flex:1;min-height:0}
+#conversationList{width:38%;overflow:auto;border-right:1px solid #ddd}
+.conversation{width:100%;background:white;color:#222;text-align:left;border-radius:0;border-bottom:1px solid #ddd;padding:14px}
+.conversation.selected{background:#e8f1fc}
+#adminChat{flex:1;display:flex;flex-direction:column;min-width:0}
+#adminTitle{padding:12px;border-bottom:1px solid #ddd;font-weight:bold}
+.deleteButton{background:#b3261e;font-size:12px;padding:6px;margin-top:6px}
+#loginBox{max-width:420px;margin:35px auto;background:white;padding:22px;border-radius:12px}
+#loginBox h3{margin-top:0}
+@media(max-width:500px){#conversationList{width:42%}.conversation{font-size:13px;padding:10px}}
+</style>
 </head>
-
 <body>
-
 <header>
-  <h2>soporte</h2>
-  <div>Centro de soporte</div>
-  <div id="status">Conectando...</div>
+  <div>
+    <h2 id="brand">soporte</h2>
+    <small>Centro de soporte</small>
+  </div>
+  <div class="menu">
+    <button id="menuButton">⋮</button>
+    <div id="menuOptions">
+      <button id="adminOption">Acceso de administrador</button>
+      <button id="customOption">Personalizar NOVA</button>
+    </div>
+  </div>
 </header>
-
+<div id="status">Conectando...</div>
 <main id="chat">
   <div id="messages"></div>
-
-  <form id="composer">
-    <input id="messageInput"
-      placeholder="Escribe tu mensaje..."
-      autocomplete="off"
-      maxlength="2000"
-      required>
-    <button type="submit">Enviar</button>
+  <form id="visitorForm">
+    <input id="visitorInput" placeholder="Escribe tu mensaje..." maxlength="2000" required>
+    <button>Enviar</button>
   </form>
 </main>
-
-</footer>
-
+<section id="loginBox" class="hidden">
+  <h3>Acceso de administrador</h3>
+  <form id="loginForm">
+    <input id="adminPassword" type="password" placeholder="Contraseña de administrador" required>
+    <button>Entrar</button>
+  </form>
+  <p id="loginError"></p>
+  <button id="cancelLogin">Cancelar</button>
+</section>
+<section id="adminPanel" class="hidden">
+  <div id="adminTitle">Panel de administración</div>
+  <div id="adminLayout">
+    <div id="conversationList"></div>
+    <div id="adminChat">
+      <div id="adminMessages"></div>
+      <form id="adminForm">
+        <input id="adminInput" placeholder="Responder al visitante..." maxlength="2000" required>
+        <button>Enviar</button>
+      </form>
+    </div>
+  </div>
+  <button id="logoutButton" style="margin:8px">Cerrar sesión de administrador</button>
+</section>
 <script>
-const SUPABASE_URL = "https://jtqinxhmbfcbobkbzpbg.supabase.co";
-const SUPABASE_KEY = "sb_publishable_GehrYS30wIWx9xR_kPbPAA_HNc5kTf6";
-
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-let user;
-let conversation;
-let channel;
-
-const messagesBox = document.getElementById("messages");
-const statusBox = document.getElementById("status");
-const input = document.getElementById("messageInput");
-
-function showMessage(message) {
+const URL = "https://jtqinxhmbfcbobkbzpbg.supabase.co";
+const KEY = "sb_publishable_GehrYS30wIWx9xR_kPbPAA_HNc5kTf6";
+const db = window.supabase.createClient(URL, KEY);
+const LOGIN_URL = URL + "/functions/v1/admin-login";
+const API_URL = URL + "/functions/v1/admin-api";
+const ADMIN_ID = "00000000-0000-4000-8000-000000000001";
+let user = null;
+let conversation = null;
+let adminToken = null;
+let selectedConversation = null;
+let realtimeChannel = null;
+let adminRefresh = null;
+const $ = id => document.getElementById(id);
+function showMessage(box, message, mine, allowDelete=false) {
   const row = document.createElement("div");
-  row.className = "message" +
-    (message.sender_id === user.id ? " mine" : "");
-
+  row.className = "message" + (mine ? " mine" : "");
   const text = document.createElement("div");
-  text.textContent = message.content;
-
+  text.textContent = message.content || "";
+  row.appendChild(text);
   const time = document.createElement("div");
   time.className = "time";
-  time.textContent = new Date(message.created_at)
-    .toLocaleString();
-
-  row.appendChild(text);
+  time.textContent = new Date(message.created_at).toLocaleString();
   row.appendChild(time);
-  messagesBox.appendChild(row);
-  messagesBox.scrollTop = messagesBox.scrollHeight;
+  if (allowDelete) {
+    const del = document.createElement("button");
+    del.className = "deleteButton";
+    del.textContent = "Borrar mensaje";
+    del.onclick = () => deleteMessage(message.id);
+    row.appendChild(del);
+  }
+  box.appendChild(row);
 }
-
-async function startChat() {
-  statusBox.textContent = "Conectando...";
-
-  const { data: authData, error: authError } =
-    await db.auth.getSession();
-
-  if (authError) throw authError;
-
-  let session = authData.session;
-
-  if (!session) {
-    const { data, error } = await db.auth.signInAnonymously();
-    if (error) throw error;
-    session = data.session;
-  }
-
-  user = session.user;
-
-  const { data: existing, error: findError } = await db
-    .from("conversations")
-    .select("*")
-    .eq("visitor_id", user.id)
-    .limit(1);
-
-  if (findError) throw findError;
-
-  if (existing && existing.length > 0) {
-    conversation = existing[0];
-  } else {
-    const name = "Usuario " +
-      Math.floor(1000 + Math.random() * 9000);
-
-    const { data, error } = await db
-      .from("conversations")
-      .insert({
-        visitor_id: user.id,
-        visitor_name: name
-      })
-      .select()
-      .single();
-
-    if (error) throw error;
-    conversation = data;
-  }
-
-  statusBox.textContent =
-    "Conectado como " + conversation.visitor_name;
-
-  const { data: oldMessages, error: messagesError } =
-    await db
-      .from("messages")
-      .select("*")
-      .eq("conversation_id", conversation.id)
-      .order("created_at", { ascending: true });
-
-  if (messagesError) throw messagesError;
-
-  messagesBox.innerHTML = "";
-
-  oldMessages.forEach(showMessage);
-
-  channel = db
-    .channel("chat-" + conversation.id)
-    .on(
-      "postgres_changes",
-      {
-        event: "INSERT",
-        schema: "public",
-        table: "messages",
-        filter: "conversation_id=eq." + conversation.id
-      },
-      payload => {
-        showMessage(payload.new);
-      }
-    )
-    .subscribe();
-
-  if (oldMessages.length === 0) {
-    statusBox.textContent =
-      "Conectado como " + conversation.visitor_name;
-  }
-}
-
-document.getElementById("composer")
-  .addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const content = input.value.trim();
-    if (!content || !conversation || !user) return;
-
-    input.disabled = true;
-
-    const { error } = await db
-      .from("messages")
-      .insert({
-        conversation_id: conversation.id,
-        sender_id: user.id,
-        content: content
-      });
-
-    input.disabled = false;
-
-    if (error) {
-      alert("No se pudo enviar el mensaje: " + error.message);
-      return;
+async function startVisitorChat() {
+  try {
+    const {data,error} = await db.auth.getSession();
+    if(error) throw error;
+    let session = data.session;
+    if(!session){
+      const result = await db.auth.signInAnonymously();
+      if(result.error) throw result.error;
+      session = result.data.session;
     }
-
-    input.value = "";
-    input.focus();
+    user = session.user;
+    const result = await db.from("conversations")
+      .select("*")
+      .eq("visitor_id",user.id)
+      .limit(1);
+    if(result.error) throw result.error;
+    if(result.data.length){
+      conversation = result.data[0];
+    }else{
+      const created = await db.from("conversations")
+        .insert({
+          visitor_id:user.id,
+          visitor_name:"Usuario " + Math.floor(1000+Math.random()*9000)
+        })
+        .select()
+        .single();
+      if(created.error) throw created.error;
+      conversation = created.data;
+    }
+    $("status").textContent = "Conectado como " + conversation.visitor_name;
+    await loadVisitorMessages();
+    if(realtimeChannel) await db.removeChannel(realtimeChannel);
+    realtimeChannel = db.channel("visitor-" + conversation.id)
+      .on("postgres_changes",{
+        event:"INSERT",
+        schema:"public",
+        table:"messages",
+        filter:"conversation_id=eq." + conversation.id
+      },payload => {
+        showMessage(
+          $("messages"),
+          payload.new,
+          payload.new.sender_id === user.id
+        );
+        $("messages").scrollTop = $("messages").scrollHeight;
+      })
+      .subscribe();
+  }catch(error){
+    console.error(error);
+    $("status").textContent = "Error: " + error.message;
+  }
+}
+async function loadVisitorMessages(){
+  const result = await db.from("messages")
+    .select("*")
+    .eq("conversation_id",conversation.id)
+    .order("created_at",{ascending:true});
+  if(result.error) throw result.error;
+  $("messages").innerHTML = "";
+  result.data.forEach(m =>
+    showMessage($("messages"),m,m.sender_id===user.id)
+  );
+  $("messages").scrollTop = $("messages").scrollHeight;
+}
+$("visitorForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const content = $("visitorInput").value.trim();
+  if(!content || !conversation) return;
+  $("visitorInput").disabled = true;
+  const result = await db.from("messages").insert({
+    conversation_id:conversation.id,
+    sender_id:user.id,
+    content
   });
-
-startChat().catch(error => {
-  console.error(error);
-  statusBox.textContent = "Error de conexión: " + error.message;
+  $("visitorInput").disabled = false;
+  if(result.error){
+    alert("No se pudo enviar: " + result.error.message);
+    return;
+  }
+  $("visitorInput").value = "";
 });
+$("menuButton").onclick = ()=>{
+  const menu = $("menuOptions");
+  menu.style.display = menu.style.display === "block" ? "none" : "block";
+};
+$("adminOption").onclick = ()=>{
+  $("menuOptions").style.display = "none";
+  $("chat").classList.add("hidden");
+  $("status").classList.add("hidden");
+  $("loginBox").classList.remove("hidden");
+};
+$("cancelLogin").onclick = ()=>{
+  $("loginBox").classList.add("hidden");
+  $("chat").classList.remove("hidden");
+  $("status").classList.remove("hidden");
+};
+async function adminRequest(action, extra={}) {
+  const response = await fetch(API_URL,{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "apikey":KEY,
+      "Authorization":"Bearer " + adminToken
+    },
+    body:JSON.stringify({action,...extra})
+  });
+  const data = await response.json();
+  if(!response.ok) {
+    throw new Error(data.error || "Error del administrador");
+  }
+  return data;
+}
+$("loginForm").onsubmit = async e=>{
+  e.preventDefault();
+  $("loginError").textContent = "Comprobando...";
+  try{
+    const response = await fetch(LOGIN_URL,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":KEY
+      },
+      body:JSON.stringify({password:$("adminPassword").value})
+    });
+    const data = await response.json();
+    if(!response.ok || !data.success) {
+      throw new Error(data.error || "Contraseña incorrecta");
+    }
+    adminToken = data.token;
+    $("adminPassword").value = "";
+    $("loginBox").classList.add("hidden");
+    $("adminPanel").classList.remove("hidden");
+    await loadConversations();
+    adminRefresh = setInterval(async()=>{
+      try{
+        await loadConversations();
+        if(selectedConversation) await loadAdminMessages();
+      }catch(error){
+        console.error(error);
+      }
+    },5000);
+  }catch(error){
+    $("loginError").textContent = error.message;
+  }
+};
+async function loadConversations(){
+  const data = await adminRequest("list_conversations");
+  const box = $("conversationList");
+  box.innerHTML = "";
+  data.conversations.forEach(c=>{
+    const button = document.createElement("button");
+    button.className = "conversation" +
+      (selectedConversation?.id===c.id ? " selected":"");
+    button.textContent = c.visitor_name || "Visitante";
+    button.onclick = async()=>{
+      selectedConversation = c;
+      $("adminTitle").textContent = "Conversación: " + c.visitor_name;
+      await loadConversations();
+      await loadAdminMessages();
+    };
+    box.appendChild(button);
+  });
+}
+async function loadAdminMessages(){
+  if(!selectedConversation) return;
+  const data = await adminRequest("list_messages",{
+    conversation_id:selectedConversation.id
+  });
+  const box = $("adminMessages");
+  box.innerHTML = "";
+  data.messages.forEach(m=>{
+    showMessage(
+      box,
+      m,
+      m.sender_id===ADMIN_ID,
+      true
+    );
+  });
+  box.scrollTop = box.scrollHeight;
+}
+$("adminForm").onsubmit = async e=>{
+  e.preventDefault();
+  if(!selectedConversation){
+    alert("Selecciona primero una conversación.");
+    return;
+  }
+  const content = $("adminInput").value.trim();
+  if(!content) return;
+  try{
+    await adminRequest("send_message",{
+      conversation_id:selectedConversation.id,
+      content
+    });
+    $("adminInput").value = "";
+    await loadAdminMessages();
+  }catch(error){
+    alert("No se pudo enviar: " + error.message);
+  }
+};
+async function deleteMessage(id){
+  if(!confirm("¿Quieres borrar este mensaje para ambos?")) return;
+  try{
+    await adminRequest("delete_message",{
+      message_id:id,
+      conversation_id:selectedConversation.id
+    });
+    await loadAdminMessages();
+  }catch(error){
+    alert("No se pudo borrar: " + error.message);
+  }
+}
+$("logoutButton").onclick = ()=>{
+  adminToken = null;
+  selectedConversation = null;
+  if(adminRefresh) clearInterval(adminRefresh);
+  $("adminPanel").classList.add("hidden");
+  $("chat").classList.remove("hidden");
+  $("status").classList.remove("hidden");
+};
+$("customOption").onclick = ()=>{
+  $("menuOptions").style.display = "none";
+  const current = localStorage.getItem("nova_name") || "NOVA BANCO";
+  const name = prompt("Nombre de la página:",current);
+  if(name && name.trim()){
+    localStorage.setItem("nova_name",name.trim());
+    $("brand").textContent = name.trim();
+    document.title = name.trim() + " - Soporte";
+  }
+};
+const savedName = localStorage.getItem("nova_name");
+if(savedName) $("brand").textContent = savedName;
+startVisitorChat();
 </script>
-
 </body>
 </html>
